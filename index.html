@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>مغامرات زينة - نسخة التابلت</title>
+    <style>
+        :root { --gh: 100svh; }
+        body { margin: 0; padding: 0; background: #fff0f6; font-family: sans-serif; overflow: hidden; touch-action: none; width: 100vw; height: var(--gh); }
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: var(--gh); background: white; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #start-btn { padding: 25px 50px; font-size: 28px; background: #ff4d94; color: white; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 20px rgba(255, 77, 148, 0.3); }
+        #game-world { width: 100%; height: var(--gh); position: relative; display: none; }
+        #bubble { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 45px; border: 4px solid #ff4d94; z-index: 10; }
+        #char-container { position: absolute; top: 130px; left: 50%; transform: translateX(-50%); width: 180px; height: 280px; z-index: 5; transition: 0.8s ease-in-out; }
+        #items-container { position: absolute; bottom: 50px; left: 5%; width: 90%; height: 100px; display: flex; justify-content: space-evenly; align-items: center; background: rgba(255, 255, 255, 0.95); border: 3px dashed #ffb3d9; border-radius: 25px; z-index: 100; }
+        .item { width: 65px; height: 65px; background: white; border-radius: 18px; font-size: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid #ffb3d9; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        #bed-svg { position: absolute; bottom: 35%; left: 50%; transform: translateX(-50%); width: 240px; display: none; z-index: 4; }
+        #wake-up-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 20px 35px; background: #ff4d94; color: white; border: none; border-radius: 60px; font-size: 22px; font-weight: bold; z-index: 200; display: none; }
+        #progress { position: absolute; top: 15px; right: 20px; color: #ff4d94; font-weight: bold; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <h1 style="color: #ff4d94; text-align: center; font-size: 32px;">لعبة ماما زينة ❤️</h1>
+    <button id="start-btn">اضغطي هنا للعب 🎈</button>
+</div>
+
+<div id="game-world">
+    <div id="progress">1 / 50</div>
+    <div id="bubble">🍎</div>
+    <button id="wake-up-btn">اصحي يا حبيبتي ❤️</button>
+    
+    <svg id="bed-svg" viewBox="0 0 200 100"><rect x="10" y="50" width="180" height="40" fill="#a3d5ff" rx="10" /><rect x="10" y="40" width="40" height="20" fill="white" rx="5" /><rect x="0" y="30" width="10" height="70" fill="#8d6e63" /><rect x="190" y="30" width="10" height="70" fill="#8d6e63" /></svg>
+
+    <div id="char-container">
+        <svg width="100%" height="100%" viewBox="0 0 150 250">
+            <circle cx="45" cy="45" r="18" fill="#6a4c2f" /><circle cx="105" cy="45" r="18" fill="#6a4c2f" />
+            <path d="M 40 50 Q 75 15 110 50" fill="#6a4c2f" />
+            <rect x="70" y="85" width="10" height="15" fill="#ffe0bd" />
+            <circle cx="75" cy="70" r="35" fill="#ffe0bd" />
+            <circle cx="62" cy="70" r="3" fill="#333" /><circle cx="88" cy="70" r="3" fill="#333" />
+            <path d="M 68 90 Q 75 98 82 90" fill="none" stroke="#ff4d94" stroke-width="2" />
+            <path d="M 45 110 L 105 110 L 120 200 L 30 200 Z" fill="#ffb3d9" />
+            <rect x="60" y="200" width="10" height="35" fill="#ffe0bd" /><rect x="80" y="200" width="10" height="35" fill="#ffe0bd" />
+            <ellipse cx="65" cy="240" rx="12" ry="8" fill="#ff4d94" /><ellipse cx="85" cy="240" rx="12" ry="8" fill="#ff4d94" />
+        </svg>
+    </div>
+    <div id="items-container"></div>
+</div>
+
+<script>
+    const allData = [
+        {n:"تفاحة", i:"🍎"}, {n:"بيتزا", i:"🍕"}, {n:"فستان", i:"👗"}, {n:"كاب", i:"👒"}, {n:"صابونة", i:"🧼"},
+        {n:"شوية مية", i:"💧"}, {n:"موزة", i:"🍌"}, {n:"كورة", i:"⚽"}, {n:"آيس كريم", i:"🍦"}, {n:"مشط", i:"🪮"},
+        {n:"فراولة", i:"🍓"}, {n:"نضارة شمس", i:"🕶️"}, {n:"كوباية حليب", i:"🥛"}, {n:"سمكة", i:"🐟"}, {n:"تفاحة خضرا", i:"🍏"},
+        {n:"كب كيك", i:"🧁"}, {n:"جزمة", i:"👟"}, {n:"شمسية", i:"☂️"}, {n:"موسيقى", i:"🎵"}, {n:"دبدوب", i:"🧸"},
+        {n:"عنب", i:"🍇"}, {n:"برتقالة", i:"🍊"}, {n:"لوليتا", i:"🍭"}, {n:"شنطة", i:"🎒"}, {n:"وردة", i:"🌹"},
+        {n:"كشاف", i:"🔦"}, {n:"جزرة", i:"🥕"}, {n:"قلم", i:"✏️"}, {n:"دونات", i:"🍩"}, {n:"عصير", i:"🍹"},
+        {n:"بالونة", i:"🎈"}, {n:"توكة", i:"🎀"}, {n:"ذرة", i:"🌽"}, {n:"طيارة", i:"✈️"}, {n:"كيكة", i:"🍰"},
+        {n:"مكنسة", i:"🧹"}, {n:"عجلة", i:"🚲"}, {n:"خيار", i:"🥒"}, {n:"ساعة", i:"⌚"}, {n:"بيضة", i:"🥚"},
+        {n:"جاكيت", i:"🧥"}, {n:"توست", i:"🍞"}, {n:"قطة", i:"🐱"}, {n:"كرز", i:"🍒"}, {n:"حلق", i:"💎"},
+        {n:"فرشاة سنان", i:"🪥"}, {n:"بطاطس", i:"🍟"}, {n:"عربية", i:"🚗"}, {n:"حلوى", i:"🍬"}, {n:"قلب كبير", i:"💖"}
+    ];
+
+    let currentIdx = 0;
+    let timers = [];
+    let voicesLoaded = false;
+
+    // تحميل الأصوات مسبقاً (مهم جداً للتابلت)
+    window.speechSynthesis.onvoiceschanged = () => { voicesLoaded = true; };
+
+    function speak(msg, callback) {
+        window.speechSynthesis.cancel();
+        let s = new SpeechSynthesisUtterance(msg);
+        s.lang = 'ar-EG';
+        s.rate = 0.8;
+        s.onend = () => { if(callback) callback(); };
+        window.speechSynthesis.speak(s);
+    }
+
+    function clearAllTimers() { timers.forEach(t => clearTimeout(t)); timers = []; }
+
+    function updateItems() {
+        const itemsGrid = document.getElementById('items-container');
+        itemsGrid.innerHTML = "";
+        let group = Math.floor(currentIdx / 5) * 5;
+        for (let i = group; i < group + 5 && i < allData.length; i++) {
+            let div = document.createElement('div');
+            div.className = 'item'; div.innerText = allData[i].i;
+            div.onclick = () => {
+                if (i === currentIdx) {
+                    clearAllTimers();
+                    speak("شكراً يا أحلى ماما زينة في الدنيا", () => {
+                        currentIdx++;
+                        setTimeout(next, 600);
+                    });
+                } else {
+                    speak("لا يا ماما.. مش دي اللي أنا عايزاها");
+                    startLogic();
+                }
+            };
+            itemsGrid.appendChild(div);
+        }
+    }
+
+    function startLogic() {
+        clearAllTimers();
+        timers.push(setTimeout(() => speak("يا ماما تعالي.. أنا مستنياكي"), 12000));
+        timers.push(setTimeout(() => {
+            speak("أنا هنام خلاص.. ولو مصحتنيش هروح لجوجل");
+            document.getElementById('bed-svg').style.display = "block";
+            document.getElementById('char-container').style.transform = "translateX(-50%) rotate(-90deg) scale(0.7)";
+            document.getElementById('char-container').style.top = "45%";
+            document.getElementById('wake-up-btn').style.display = "block";
+            document.getElementById('items-container').style.pointerEvents = "none";
+            timers.push(setTimeout(() => {
+                window.location.href = "https://www.google.com";
+            }, 15000));
+        }, 35000));
+    }
+
+    document.getElementById('wake-up-btn').onclick = () => {
+        clearAllTimers();
+        document.getElementById('wake-up-btn').style.display = "none";
+        speak("خلاص يا ماما مش زعلانة.. يلا نلعب تاني", next);
+    };
+
+    function next() {
+        if (currentIdx < allData.length) {
+            document.getElementById('bed-svg').style.display = "none";
+            document.getElementById('char-container').style.top = "130px";
+            document.getElementById('char-container').style.transform = "translateX(-50%)";
+            document.getElementById('items-container').style.pointerEvents = "auto";
+            document.getElementById('progress').innerText = `${currentIdx + 1} / 50`;
+            document.getElementById('bubble').innerText = allData[currentIdx].i;
+            updateItems();
+            speak("يا ماما.. أنا عايزة " + allData[currentIdx].n);
+            startLogic();
+        }
+    }
+
+    // زرار البداية لازم يعمل "تنشيط" للصوت في التابلت
+    document.getElementById('start-btn').onclick = () => {
+        // تنشيط وهمي للصوت عشان المتصفح يفتح القناة
+        let silence = new SpeechSynthesisUtterance("");
+        window.speechSynthesis.speak(silence);
+        
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('game-world').style.display = 'block';
+        setTimeout(next, 500);
+    };
+</script>
+</body>
+</html>
